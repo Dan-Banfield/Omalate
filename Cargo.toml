@@ -1,0 +1,47 @@
+[package]
+name = "omalate"
+version = "0.1.0"
+edition = "2024"
+description = "Native Omarchy screen-translation overlay using PaddleOCR and Codex App Server"
+
+[dependencies]
+anyhow = "1"
+async-channel = "2"
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+gtk4 = { version = "0.11", features = ["v4_14"] }
+gtk4-layer-shell = "0.9"
+image = "0.25"
+lingua = { version = "1.8", default-features = false, features = [
+    "english",
+    "spanish",
+    "french",
+    "german",
+    "italian",
+    "portuguese",
+    "dutch",
+    "polish",
+    "danish",
+    "swedish",
+    "bokmal",
+    "nynorsk",
+    "chinese",
+    "japanese",
+] }
+oar-ocr = "0.12"
+rusqlite = "0.44"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "macros",
+    "process",
+    "io-util",
+    "net",
+    "sync",
+    "time",
+] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ureq = "3"

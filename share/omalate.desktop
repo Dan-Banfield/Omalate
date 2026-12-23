@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Omalate
+Comment=Translate non-English text on screen with an annotation overlay
+Exec=omalate toggle
+Icon=omalate
+Terminal=false
+Categories=Utility;
+Keywords=translate;ocr;overlay;language;paddleocr;
