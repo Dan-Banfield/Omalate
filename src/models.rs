@@ -5,15 +5,15 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, anyhow, bail};
 
 const DET_URL: &str =
-    "https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx/resolve/main/inference.onnx";
+    "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/main/inference.onnx";
 const REC_URL: &str =
-    "https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx/resolve/main/inference.onnx";
+    "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/inference.onnx";
 const REC_YML_URL: &str =
-    "https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx/resolve/main/inference.yml";
+    "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/inference.yml";
 
-const DET_FILENAME: &str = "PP-OCRv5_mobile_det.onnx";
-const REC_FILENAME: &str = "PP-OCRv5_mobile_rec.onnx";
-const DICT_FILENAME: &str = "ppocrv5_dict.txt";
+const DET_FILENAME: &str = "PP-OCRv6_small_det.onnx";
+const REC_FILENAME: &str = "PP-OCRv6_small_rec.onnx";
+const DICT_FILENAME: &str = "ppocrv6_small_dict.txt";
 
 #[derive(Debug, Clone)]
 pub struct ModelPaths {
@@ -54,47 +54,28 @@ pub fn ensure_models(force: bool, mut on_progress: impl FnMut(&str)) -> Result<M
         .with_context(|| format!("failed to create model directory {}", dir.display()))?;
 
     if force || !file_non_empty(&paths.det_model) {
-        on_progress("Downloading PP-OCRv5_mobile_det.onnx...");
+        on_progress("Downloading PP-OCRv6_small_det.onnx...");
         download_atomic(DET_URL, &paths.det_model)?;
     }
 
     if force || !file_non_empty(&paths.rec_model) {
-        on_progress("Downloading PP-OCRv5_mobile_rec.onnx...");
+        on_progress("Downloading PP-OCRv6_small_rec.onnx...");
         download_atomic(REC_URL, &paths.rec_model)?;
     }
 
     if force || !file_non_empty(&paths.dict_file) {
-        on_progress("Preparing ppocrv5_dict.txt...");
-        let yml_text = if let Some(local) = local_paddlex_yml() {
-            match fs::read_to_string(&local) {
-                Ok(text) => {
-                    tracing::info!("extracting dictionary from local {}", local.display());
-                    text
-                }
-                Err(err) => {
-                    tracing::warn!("failed to read local {}: {err}", local.display());
-                    fetch_text(REC_YML_URL)?
-                }
-            }
-        } else {
-            fetch_text(REC_YML_URL)?
-        };
+        on_progress("Downloading ppocrv6_small_dict.txt...");
+        let yml_text = fetch_text(REC_YML_URL)?;
         let entries = extract_character_dict(&yml_text)?;
         if entries.is_empty() {
-            bail!("extracted PP-OCRv5 character_dict is empty");
+            bail!("extracted PP-OCRv6_small character_dict is empty");
         }
         let content = entries.join("\n") + "\n";
         write_atomic(&paths.dict_file, content.as_bytes())?;
     }
 
-    on_progress("PaddleOCR models ready.");
+    on_progress("PaddleOCR PP-OCRv6_small models ready.");
     Ok(paths)
-}
-
-fn local_paddlex_yml() -> Option<PathBuf> {
-    let home = dirs::home_dir()?;
-    let path = home.join(".paddlex/official_models/PP-OCRv5_mobile_rec/inference.yml");
-    path.is_file().then_some(path)
 }
 
 fn download_atomic(url: &str, dest: &Path) -> Result<()> {

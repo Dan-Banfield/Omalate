@@ -4,6 +4,7 @@ use anyhow::{Context, Result, anyhow};
 use image::{DynamicImage, RgbImage, imageops::FilterType};
 use oar_ocr::core::config::{OrtExecutionProvider, OrtSessionConfig};
 use oar_ocr::prelude::*;
+use oar_ocr::processors::LimitType;
 use serde::{Deserialize, Serialize};
 
 use crate::capture::Rect;
@@ -37,14 +38,15 @@ impl OcrEngine {
             .with_inter_threads(1)
             .with_execution_providers(vec![OrtExecutionProvider::CPU]);
 
+        // Match oar-ocr's PP-OCRv6 detection defaults (PaddleX OCR.yaml).
         let det_cfg = TextDetectionConfig {
             score_threshold: 0.3,
-            box_threshold: 0.55,
+            box_threshold: 0.6,
             unclip_ratio: 1.5,
-            max_candidates: 1000,
-            limit_side_len: None,
-            limit_type: None,
-            max_side_len: None,
+            max_candidates: 3000,
+            limit_side_len: Some(64),
+            limit_type: Some(LimitType::Min),
+            max_side_len: Some(4000),
         };
 
         let rec_cfg = TextRecognitionConfig::default().with_score_threshold(MIN_CONFIDENCE);
@@ -63,7 +65,7 @@ impl OcrEngine {
         tracing::info!(
             elapsed_ms = t0.elapsed().as_millis() as u64,
             intra_threads,
-            "loaded PaddleOCR PP-OCRv5 models"
+            "loaded PaddleOCR PP-OCRv6_small models"
         );
         Ok(Self { pipeline })
     }

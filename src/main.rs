@@ -56,7 +56,7 @@ enum Commands {
     Dismiss,
     /// Show daemon status.
     Status,
-    /// Manage PaddleOCR PP-OCRv5 ONNX models.
+    /// Manage PaddleOCR PP-OCRv6 ONNX models.
     Models {
         #[command(subcommand)]
         action: ModelsAction,
@@ -76,7 +76,7 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum ModelsAction {
-    /// Download and prepare PP-OCRv5 mobile ONNX models and character dictionary.
+    /// Download and prepare PP-OCRv6_small ONNX models and character dictionary.
     Download {
         #[arg(long)]
         force: bool,
